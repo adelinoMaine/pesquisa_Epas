@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Palavra-passe{% endblock %}
+{% block conteudo %}
+<div class="estreito">
+  <h1 class="medio">Alterar palavra-passe</h1>
+  <form method="post" class="cartao">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p><label class="rotulo" for="id_old_password">Palavra-passe atual</label>
+      {{ form.old_password.errors }}
+      <input type="password" name="old_password" id="id_old_password" autocomplete="current-password" required></p>
+    <p><label class="rotulo" for="id_new_password1">Nova palavra-passe</label>
+      {{ form.new_password1.errors }}
+      <input type="password" name="new_password1" id="id_new_password1" autocomplete="new-password" required>
+      <span class="peq">Mínimo de 8 caracteres, não só números.</span></p>
+    <p><label class="rotulo" for="id_new_password2">Repetir nova palavra-passe</label>
+      {{ form.new_password2.errors }}
+      <input type="password" name="new_password2" id="id_new_password2" autocomplete="new-password" required></p>
+    <button class="btn" type="submit">Guardar</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+
+{% load static %}
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+
+  <title>{% block titulo %}Pesquisa{% endblock %} · EPAS Moxico</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+</head>
+
+<body>
+  <header class="topo">
+    <div class="interior">
+
+      <!-- Logotipo EPAS Moxico -->
+      <a class="marca" href="{% url 'inicio' %}">
+        <img src="{% static 'img/Logótipo EPAS E.P. Moxico (2).png' %}"
+             alt="EPAS E.P. - Moxico"
+             class="logotipo">
+      </a>
+
+      <nav>
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'painel' %}">Respostas</a>
+          <a href="{% url 'resumo' %}">Resumo</a>
+          <a href="{% url 'senha' %}">Palavra-passe</a>
+
+          <form method="post" action="{% url 'sair' %}">
+            {% csrf_token %}
+            <button class="btn sec mini" type="submit">Sair</button>
+          </form>
+        {% else %}
+          <a href="{% url 'painel' %}">Administração</a>
+        {% endif %}
+      </nav>
+
+    </div>
+  </header>
+
+  <main class="{% block largura %}{% endblock %}">
+    {% for m in messages %}
+      <div class="aviso {{ m.tags }}" role="alert">{{ m }}</div>
+    {% endfor %}
+
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    Sistema de pesquisa · Criado por <strong>Adelino Maine</strong>
+  </footer>
+</body>
+</html>
+

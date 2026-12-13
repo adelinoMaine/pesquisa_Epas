@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<p class="pre">Pesquisa académica · Luena, Moxico</p>
+<h1>A sua opinião melhora o serviço de água.</h1>
+<p class="sub">Escolha o questionário que lhe corresponde. É anónimo e demora poucos minutos.</p>
+
+<div class="grelha">
+  {% for tipo, q in questionarios.items %}
+    <a class="entrada" href="{% url 'questionario' tipo %}">
+      <span class="pilula">{{ q.perguntas|length }} perguntas</span>
+      <strong>{{ q.titulo }}</strong>
+      <span class="d">{{ q.subtitulo }}</span>
+      <span class="ir">Começar →</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

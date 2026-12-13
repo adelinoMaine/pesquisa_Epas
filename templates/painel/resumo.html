@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Resumo{% endblock %}
+{% block largura %}largo{% endblock %}
+{% block conteudo %}
+<p class="pre">Área administrativa</p>
+<h1 class="medio">Resumo estatístico</h1>
+
+<div class="separadores">
+  {% for s in separadores %}
+    <a href="{% url 'resumo' %}?tipo={{ s.tipo }}" class="{% if s.ativo %}ativo{% endif %}">{{ s.titulo }}</a>
+  {% endfor %}
+</div>
+
+<div class="acoes" style="justify-content:space-between; margin-bottom:18px">
+  <span class="metrica"><strong>{{ n }}</strong>resposta{{ n|pluralize }} analisada{{ n|pluralize }}</span>
+  <span class="acoes">
+    <a class="btn sec" href="{% url 'painel' %}?{{ qs }}">← Lista</a>
+    <a class="btn" href="{% url 'exportar' %}?{{ qs }}">Exportar CSV (Excel)</a>
+  </span>
+</div>
+
+{% for b in blocos %}
+  <div class="cartao">
+    <h2><span class="num">{{ b.n }}.</span>{{ b.texto }}</h2>
+    <p class="peq">{{ b.n_resp }} resposta{{ b.n_resp|pluralize }}</p>
+    {% if b.tipo == "escala" and b.media %}<div class="media">{{ b.media }} <span class="peq">/ 5 em média</span></div>{% endif %}
+    {% if b.barras %}
+      {% for opcao, contagem, pct in b.barras %}
+        <div class="barra-linha">
+          <span>{{ opcao }}</span>
+          <div class="barra"><span style="width:{{ pct }}%"></span></div>
+          <span class="peq">{{ contagem }} · {{ pct }}%</span>
+        </div>
+      {% endfor %}
+    {% elif b.textos %}
+      <ul class="textos">{% for t in b.textos %}<li>{{ t }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="peq">Sem respostas.</p>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

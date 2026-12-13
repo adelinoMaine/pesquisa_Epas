@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block conteudo %}
+<div class="estreito">
+  <p class="pre">Área administrativa</p>
+  <h1 class="medio">Entrar</h1>
+  <p class="sub" style="font-size:17px">Introduza as suas credenciais para ver as respostas.</p>
+  <form method="post" class="cartao">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form.non_field_errors }}
+    <p><label class="rotulo" for="id_username">Utilizador</label>
+      <input type="text" name="username" id="id_username" autocomplete="username" autofocus required></p>
+    <p><label class="rotulo" for="id_password">Palavra-passe</label>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" required></p>
+    <button class="btn" type="submit" style="width:100%">Entrar</button>
+  </form>
+</div>
+{% endblock %}
