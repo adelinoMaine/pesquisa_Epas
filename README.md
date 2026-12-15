@@ -21,7 +21,6 @@ pip install -r requirements.txt
 
 python manage.py migrate
 python manage.py createsuperuser   # este utilizador e palavra-passe dão acesso ao /painel/
-python manage.py runserver
 ```
 
 Abra <http://127.0.0.1:8000>. O painel está em <http://127.0.0.1:8000/painel/>.
@@ -54,6 +53,19 @@ static/css/          estilo.css
 Defina `DEBUG=0`, `SECRET_KEY=<valor longo e aleatório>` e `ALLOWED_HOSTS=o-seu-dominio`,
 sirva por HTTPS e execute `python manage.py collectstatic`. Faça cópias de segurança
 regulares do ficheiro `db.sqlite3`.
+
+### Publicar no Render
+
+1. Crie uma conta em <https://render.com> e ligue o repositório GitHub.
+2. No Render, escolha **New > Blueprint** e selecione este repositório.
+3. Confirme a criação da base de dados PostgreSQL e do serviço web.
+4. Aguarde o término do deploy e abra o endereço fornecido pelo Render.
+5. Abra `/painel/entrar/` e crie o utilizador administrativo pelo terminal do Render ou pelo
+   painel Django em `/django-admin/`.
+
+O ficheiro `render.yaml` cria automaticamente a variável `DATABASE_URL`, a chave segura
+e as configurações necessárias ao serviço. A aplicação usa SQLite localmente e PostgreSQL
+no Render.
 
 ## Segurança incluída
 
