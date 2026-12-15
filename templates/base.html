@@ -20,12 +20,53 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="{% static 'css/estilo.css' %}">
+  <style>
+    .btn-instalar { display: none; white-space: nowrap; }
+    .instalar-modal {
+      border: 0; border-radius: 18px; max-width: 440px; width: calc(100% - 32px);
+      padding: 24px; color: var(--tinta); background: var(--cartao); box-shadow: var(--sombra);
+    }
+    .instalar-modal::backdrop { background: rgba(0, 0, 0, .45); }
+    .instalar-modal h2 { margin-top: 0; }
+    .instalar-modal ol { padding-left: 22px; }
+  </style>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
         navigator.serviceWorker.register("{% url 'service_worker' %}");
       });
     }
+    window.epasInstallPrompt = null;
+    window.addEventListener("load", function () {
+      var botao = document.querySelector("#instalar-app");
+      var instalado = window.matchMedia("(display-mode: standalone)").matches
+        || window.navigator.standalone === true;
+      if (botao && !instalado) botao.style.display = "inline-flex";
+      if (botao && instalado) botao.style.display = "none";
+    });
+    window.addEventListener("beforeinstallprompt", function (event) {
+      event.preventDefault();
+      window.epasInstallPrompt = event;
+      var botao = document.querySelector("#instalar-app");
+      if (botao) botao.style.display = "inline-flex";
+    });
+    window.epasInstalar = async function () {
+      var prompt = window.epasInstallPrompt;
+      if (prompt) {
+        prompt.prompt();
+        await prompt.userChoice;
+        window.epasInstallPrompt = null;
+        var botao = document.querySelector("#instalar-app");
+        if (botao) botao.style.display = "none";
+        return;
+      }
+      var modal = document.querySelector("#instalar-modal");
+      if (modal) modal.showModal();
+    };
+    window.addEventListener("appinstalled", function () {
+      var botao = document.querySelector("#instalar-app");
+      if (botao) botao.style.display = "none";
+    });
   </script>
 </head>
 
@@ -51,8 +92,10 @@
             <button class="btn sec mini" type="submit">Sair</button>
           </form>
         {% else %}
-          <a href="{% url 'painel' %}">Administração</a>
+          <a class="administracao" href="{% url 'painel' %}">Administração</a>
         {% endif %}
+        <button id="instalar-app" class="btn mini btn-instalar" type="button"
+                onclick="epasInstalar()">Instalar aplicação</button>
       </nav>
 
     </div>
@@ -69,6 +112,22 @@
   <footer class="rodape">
     Sistema de pesquisa · Criado por <strong>Adelino Maine</strong>
   </footer>
+  <dialog id="instalar-modal" class="instalar-modal">
+    <h2>Instalar EPAS Pesquisa</h2>
+    <div id="instalar-instrucoes">
+      <p><strong>iPhone ou iPad:</strong></p>
+      <ol>
+        <li>Abra este endereço no Safari.</li>
+        <li>Toque em <strong>Partilhar</strong>.</li>
+        <li>Escolha <strong>Adicionar ao Ecrã Inicial</strong>.</li>
+      </ol>
+      <p><strong>Android:</strong> abra o menu do Chrome e escolha <strong>Adicionar à tela inicial</strong>.</p>
+      <p><strong>Computador:</strong> clique no ícone de instalação na barra de endereço ou no menu do navegador.</p>
+    </div>
+    <div class="acoes">
+      <button class="btn" type="button" onclick="document.querySelector('#instalar-modal').close()">Entendi</button>
+    </div>
+  </dialog>
 </body>
 </html>
 

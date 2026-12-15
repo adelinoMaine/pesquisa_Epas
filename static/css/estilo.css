@@ -166,6 +166,15 @@ td.corta { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-sp
   .cartao, .pergunta { padding: 20px; }
   .barra-linha { grid-template-columns: 1fr; gap: 4px; }
   .topo nav { gap: 14px; }
+  .logotipo { width: 170px; }
+  .btn-instalar { font-size: 12px; padding: 7px 10px; }
+}
+@media (max-width: 420px) {
+  .topo .interior { padding-inline: 12px; }
+  .logotipo { width: 145px; }
+  .administracao { display: none; }
+  .topo nav { gap: 6px; }
+  .btn-instalar { max-width: 112px; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { .topo, .acoes, .filtros, .separadores, .progresso, .rodape { display: none; } body { background: #fff; } }

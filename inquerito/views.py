@@ -32,9 +32,24 @@ def manifest(request):
         "lang": "pt",
         "start_url": "/",
         "scope": "/",
+        "id": "/",
         "display": "standalone",
+        "orientation": "portrait-primary",
         "background_color": "#f5f5f7",
         "theme_color": "#0071e3",
+        "categories": ["business", "education", "productivity"],
+        "shortcuts": [
+            {
+                "name": "Questionário aos Consumidores",
+                "short_name": "Consumidores",
+                "url": "/q/consumidores/",
+            },
+            {
+                "name": "Entrevista aos Funcionários",
+                "short_name": "Funcionários",
+                "url": "/q/funcionarios/",
+            },
+        ],
         "icons": [
             {
                 "src": "/static/img/epas-pesquisa-192.png",
@@ -60,8 +75,8 @@ def manifest(request):
 
 def service_worker(request):
     conteudo = """
-const CACHE = "epas-pesquisa-v1";
-const SHELL = ["/", "/static/css/estilo.css"];
+const CACHE = "epas-pesquisa-v2";
+const SHELL = ["/"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
