@@ -201,7 +201,13 @@ def questionario(request, tipo):
 
 
 def obrigado(request, tipo):
-    return render(request, "obrigado.html", {"tipo": tipo, "q": obter_questionario(tipo)})
+    q = obter_questionario(tipo)
+    url = request.build_absolute_uri(reverse("questionario", args=[tipo]))
+    return render(request, "obrigado.html", {
+        "tipo": tipo,
+        "q": q,
+        "share_url": url,
+    })
 
 
 # ----------------------------------------------------------------------

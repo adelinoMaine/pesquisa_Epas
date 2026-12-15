@@ -158,6 +158,7 @@ td.corta { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-sp
 .textos li { margin-bottom: 8px; }
 .centro { text-align: center; }
 .estreito { max-width: 440px; margin: 40px auto 0; }
+#partilha-estado { min-height: 21px; margin: 12px 0 0; }
 
 /* rodapé */
 .rodape { text-align: center; padding: 28px 22px 36px; color: var(--suave); font-size: 14px; border-top: 1px solid var(--linha); }

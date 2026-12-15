@@ -9,5 +9,59 @@
     <a class="btn" href="{% url 'questionario' tipo %}">Registar outra resposta</a>
     <a class="btn sec" href="{% url 'inicio' %}">Voltar ao início</a>
   </div>
+
+  <div class="cartao centro" style="margin-top:30px">
+    <h2>Ajude-nos a ouvir mais pessoas</h2>
+    <p class="peq">Partilhe este inquérito com familiares, amigos ou colegas.</p>
+    <div class="acoes" style="justify-content:center">
+      <button id="partilhar-inquerito" class="btn" type="button">Partilhar inquérito</button>
+      <a id="partilhar-whatsapp" class="btn sec" href="#" target="_blank" rel="noopener">WhatsApp</a>
+      <button id="copiar-link" class="btn sec" type="button">Copiar ligação</button>
+    </div>
+    <p id="partilha-estado" class="peq" role="status" aria-live="polite"></p>
+  </div>
 </div>
+
+<script>
+  (function () {
+    var titulo = "{{ q.titulo|escapejs }}";
+    var texto = "Participe no inquérito da EPAS Moxico: " + titulo;
+    var url = "{{ share_url|escapejs }}";
+    var estado = document.querySelector("#partilha-estado");
+
+    document.querySelector("#partilhar-whatsapp").href =
+      "https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url);
+
+    document.querySelector("#partilhar-inquerito").addEventListener("click", async function () {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "EPAS Pesquisa", text: texto, url: url });
+          estado.textContent = "Inquérito partilhado.";
+        } catch (erro) {
+          if (erro.name !== "AbortError") estado.textContent = "Não foi possível abrir a partilha.";
+        }
+      } else {
+        window.location.href = "https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url);
+      }
+    });
+
+    document.querySelector("#copiar-link").addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(url);
+        estado.textContent = "Ligação copiada.";
+      } catch (erro) {
+        var campo = document.createElement("textarea");
+        campo.value = url;
+        campo.setAttribute("readonly", "");
+        campo.style.position = "fixed";
+        campo.style.opacity = "0";
+        document.body.appendChild(campo);
+        campo.select();
+        document.execCommand("copy");
+        campo.remove();
+        estado.textContent = "Ligação copiada.";
+      }
+    });
+  })();
+</script>
 {% endblock %}
