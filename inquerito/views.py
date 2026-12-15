@@ -1,5 +1,6 @@
 import csv
 import json
+from datetime import timedelta
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -340,6 +341,52 @@ def resumo(request):
     f = ler_filtros(request)
     q = QUESTIONARIOS[f["tipo"]]
     linhas = consultar(f)
+    agora = timezone.localtime()
+    inicio_semana = (agora - timedelta(days=agora.weekday())).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    estatisticas = []
+    total_geral = 0
+    for tipo, questionario in QUESTIONARIOS.items():
+        hoje = Resposta.objects.filter(
+            tipo=tipo,
+            criado_em__date=agora.date(),
+        ).count()
+        semana = Resposta.objects.filter(
+            tipo=tipo,
+            criado_em__gte=inicio_semana,
+        ).count()
+        mes = Resposta.objects.filter(
+            tipo=tipo,
+            criado_em__year=agora.year,
+            criado_em__month=agora.month,
+        ).count()
+        total = Resposta.objects.filter(tipo=tipo).count()
+        total_geral += total
+        estatisticas.append({
+            "tipo": tipo,
+            "titulo": questionario["titulo"],
+            "hoje": hoje,
+            "semana": semana,
+            "mes": mes,
+            "total": total,
+        })
+    for estatistica in estatisticas:
+        estatistica["percentagem"] = round(
+            100 * estatistica["total"] / total_geral
+        ) if total_geral else 0
+    estatisticas.append({
+        "titulo": "Total geral",
+        "hoje": Resposta.objects.filter(criado_em__date=agora.date()).count(),
+        "semana": Resposta.objects.filter(criado_em__gte=inicio_semana).count(),
+        "mes": Resposta.objects.filter(
+            criado_em__year=agora.year,
+            criado_em__month=agora.month,
+        ).count(),
+        "total": total_geral,
+        "percentagem": 100 if total_geral else 0,
+        "geral": True,
+    })
     blocos = []
     for i, p in enumerate(q["perguntas"], 1):
         valores = [r.dados.get(p["id"]) for r in linhas]
@@ -367,6 +414,7 @@ def resumo(request):
     return render(request, "painel/resumo.html", {
         "f": f, "q": q, "blocos": blocos, "n": len(linhas),
         "separadores": separadores, "qs": querystring(f),
+        "estatisticas": estatisticas,
     })
 
 

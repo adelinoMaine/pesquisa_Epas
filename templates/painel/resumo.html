@@ -19,6 +19,36 @@
   </span>
 </div>
 
+<div class="cartao">
+  <h2>Estatística de participações</h2>
+  <div class="tabela-caixa">
+    <table>
+      <thead>
+        <tr>
+          <th>Questionário</th>
+          <th>Hoje</th>
+          <th>Esta semana</th>
+          <th>Este mês</th>
+          <th>Total</th>
+          <th>Percentagem</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in estatisticas %}
+          <tr{% if e.geral %} class="linha-total"{% endif %}>
+            <td><strong>{{ e.titulo }}</strong></td>
+            <td>{{ e.hoje }}</td>
+            <td>{{ e.semana }}</td>
+            <td>{{ e.mes }}</td>
+            <td><strong>{{ e.total }}</strong></td>
+            <td>{{ e.percentagem }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
 {% for b in blocos %}
   <div class="cartao">
     <h2><span class="num">{{ b.n }}.</span>{{ b.texto }}</h2>
