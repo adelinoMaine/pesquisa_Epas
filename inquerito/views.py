@@ -9,7 +9,7 @@ from django.contrib.auth.views import LoginView, LogoutView, PasswordChangeView
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -22,6 +22,69 @@ from .perguntas import QUESTIONARIOS
 POR_PAGINA = 25
 MAX_TENTATIVAS = 5
 BLOQUEIO_SEGUNDOS = 300
+
+
+def manifest(request):
+    return JsonResponse({
+        "name": "EPAS Pesquisa",
+        "short_name": "EPAS Pesquisa",
+        "description": "Questionários da EPAS E.P. Moxico",
+        "lang": "pt",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#f5f5f7",
+        "theme_color": "#0071e3",
+        "icons": [
+            {
+                "src": "/static/img/epas-pesquisa-icon.svg",
+                "sizes": "any",
+                "type": "image/svg+xml",
+                "purpose": "any maskable",
+            }
+        ],
+    })
+
+
+def service_worker(request):
+    conteudo = """
+const CACHE = "epas-pesquisa-v1";
+const SHELL = ["/", "/static/css/estilo.css"];
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/painel/") || url.pathname.startsWith("/django-admin/")) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then(response => {
+        if (response.ok) {
+          const copia = response.clone();
+          caches.open(CACHE).then(cache => cache.put(event.request, copia));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request).then(response => response || caches.match("/")))
+  );
+});
+"""
+    return HttpResponse(conteudo, content_type="application/javascript")
 
 # Só utilizadores "staff" (criados com createsuperuser) entram no painel.
 apenas_admin = user_passes_test(lambda u: u.is_active and u.is_staff, login_url="entrar")
