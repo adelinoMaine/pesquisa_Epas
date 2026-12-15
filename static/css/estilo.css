@@ -30,6 +30,22 @@ body {
   letter-spacing: -.011em; -webkit-font-smoothing: antialiased;
   min-height: 100vh; display: flex; flex-direction: column;
 }
+body.fundo-epas {
+  background-color: var(--fundo);
+  background-image:
+    linear-gradient(rgba(245, 245, 247, .66), rgba(245, 245, 247, .66)),
+    url("../img/fundo-epas.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark) {
+  body.fundo-epas {
+    background-image:
+      linear-gradient(rgba(0, 0, 0, .66), rgba(0, 0, 0, .66)),
+      url("../img/fundo-epas.jpeg");
+  }
+}
 a { color: var(--azul); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
